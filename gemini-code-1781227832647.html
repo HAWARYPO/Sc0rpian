@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scorpion Token - Pump My Coin!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0d0e12;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            margin: 5px 0;
+            color: #00ffcc;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+        }
+
+        .ticker-container {
+            background: #161a25;
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #2b313f;
+            font-weight: bold;
+            display: flex;
+            gap: 15px;
+        }
+
+        #token-price {
+            color: #02c076;
+            transition: color 0.1s;
+        }
+
+        #game-container {
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 2px solid #2b313f;
+            border-radius: 12px;
+            background-color: #161a25;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            pointer-events: none;
+            font-family: monospace;
+        }
+
+        #screen-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 14, 22, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ffcc, #0099ff);
+            color: #000;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.3rem;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 30px;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.7);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #instructions {
+            margin-top: 15px;
+            color: #67708b;
+            font-size: 0.85rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .pump-alert {
+            animation: flash 0.5s infinite alternate;
+        }
+        @keyframes flash {
+            from { text-shadow: 0 0 5px #02c076; }
+            to { text-shadow: 0 0 20px #02c076; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🦂 $SCORP TOKEN PUMPER 🚀</h1>
+    
+    <div class="ticker-container">
+        <span>PAIR: SCORP/USDT</span>
+        <span>PRICE: <span id="token-price">$0.000100</span></span>
+    </div>
+    
+    <div id="game-container">
+        <!-- Live Stats Display -->
+        <div id="ui-layer">
+            <div id="high-score" style="color: #67708b;">ATH (All-Time High): $0.0001</div>
+            <div id="market-cap" style="color: #f0b90b;">Mcap: $10k</div>
+        </div>
+
+        <!-- Trading Terminal Canvas -->
+        <canvas id="gameCanvas" width="600" height="450"></canvas>
+
+        <!-- Menu / Liquidation Screens -->
+        <div id="screen-overlay">
+            <h2 id="overlay-title" style="color: #00ffcc; font-size: 2.2rem; margin-bottom: 10px;">PUMP YOUR COIN</h2>
+            <p id="overlay-desc" style="color: #a0aec0; margin-bottom: 25px; text-align: center; padding: 0 30px; max-width: 400px;"></p>
+            <button id="start-btn" class="btn">LAUNCH TOKEN</button>
+        </div>
+    </div>
+
+    <div id="instructions">
+        Move Scorpion with <b>Left/Right Arrows</b> or <b>A/D</b> keys.<br>
+        Catch 🟩 <b>BUY Orders</b> & 🚀 <b>ROCKETS</b> to Pump the Price. Avoid 🟥 <b>FUD Skulls</b> or get liquidated!
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI Interfaces
+        const priceTicker = document.getElementById('token-price');
+        const highScoreBoard = document.getElementById('high-score');
+        const marketCapBoard = document.getElementById('market-cap');
+        const screenOverlay = document.getElementById('screen-overlay');
+        const overlayTitle = document.getElementById('overlay-title');
+        const overlayDesc = document.getElementById('overlay-desc');
+        const startBtn = document.getElementById('start-btn');
+
+        // Game Configuration variables 
+        let gameActive = false;
+        let currentPrice = 0.000100; 
+        let allTimeHigh = 0.000100;
+        let animationFrameId;
+        
+        // Live Chart History Array
+        let priceHistory = Array(60).fill(0.000100);
+
+        // Player (Scorpion)
+        const scorpion = {
+            width: 55,
+            height: 45,
+            x: canvas.width / 2 - 27,
+            y: canvas.height - 60,
+            speed: 9
+        };
+
+        let items = [];
+        const itemTypes = {
+            BUY: { symbol: '🟩', effect: 1.20, label: 'BUY' },       // +20% Price Pump
+            ROCKET: { symbol: '🚀', effect: 2.50, label: 'MOON' },    // +150% Epic Pump
+            FUD: { symbol: '💀', effect: 0.50, label: 'FUD' }        // -50% Dev Rugpull / Panic Sell
+        };
+
+        // Keyboard System
+        const keys = {};
+        window.addEventListener('keydown', (e) => { keys[e.key] = true; });
+        window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+        startBtn.addEventListener('click', initGame);
+
+        function initGame() {
+            currentPrice = 0.000100;
+            items = [];
+            priceHistory = Array(60).fill(0.000100);
+            scorpion.x = canvas.width / 2 - scorpion.width / 2;
+            gameActive = true;
+            
+            screenOverlay.classList.add('hidden');
+            updateUI();
+            
+            cancelAnimationFrame(animationFrameId);
+            gameLoop();
+        }
+
+        function spawnMarketOrders() {
+            // Drop dynamic green buys and bad red candles
+            if (Math.random() < 0.035) {
+                let rand = Math.random();
+                let type = itemTypes.BUY; // Default
+                
+                if (rand > 0.6 && rand < 0.9) type = itemTypes.FUD;
+                if (rand >= 0.9) type = itemTypes.ROCKET; // Rare moon shot
+
+                items.push({
+                    x: Math.random() * (canvas.width - 40) + 10,
+                    y: -40,
+                    size: 30,
+                    speed: Math.random() * 3 + 3,
+                    type: type
+                });
+            }
+        }
+
+        function updateMarket() {
+            // Scorpion Controls
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) scorpion.x -= scorpion.speed;
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) scorpion.x += scorpion.speed;
+
+            if (scorpion.x < 0) scorpion.x = 0;
+            if (scorpion.x > canvas.width - scorpion.width) scorpion.x = canvas.width - scorpion.width;
+
+            // Natural micro market volatility (Prices wiggle slightly every frame)
+            currentPrice *= (1 + (Math.random() * 0.004 - 0.0021));
+
+            // Run collision checks
+            for (let i = items.length - 1; i >= 0; i--) {
+                let item = items[i];
+                item.y += item.speed;
+
+                // Collide with Scorpion hitbox
+                if (item.x < scorpion.x + scorpion.width &&
+                    item.x + item.size > scorpion.x &&
+                    item.y < scorpion.y + scorpion.height &&
+                    item.y + item.size > scorpion.y) {
+                    
+                    // Multiply or crash token price instantly
+                    currentPrice *= item.type.effect;
+                    
+                    items.splice(i, 1);
+                    updateUI();
+                    
+                    // Bankruptcy Trigger: if token price drops below catastrophic levels
+                    if (currentPrice < 0.000005) {
+                        liquidated();
+                    }
+                    continue;
+                }
+
+                // Missed items fall off terminal screen
+                if (item.y > canvas.height) {
+                    // Natural penalty if you let safe BUY blocks go uncollected
+                    if (item.type === itemTypes.BUY) currentPrice *= 0.97; 
+                    items.splice(i, 1);
+                }
+            }
+
+            // Record dynamic chart ticker data point
+            priceHistory.push(currentPrice);
+            if (priceHistory.length > 80) priceHistory.shift();
+
+            if (currentPrice > allTimeHigh) {
+                allTimeHigh = currentPrice;
+            }
+        }
+
+        function updateUI() {
+            // Formats to crypto precision digits
+            let precision = currentPrice < 1 ? 6 : 2;
+            priceTicker.textContent = `$${currentPrice.toFixed(precision)}`;
+            
+            // Toggle flashing colors based on daily trends
+            if(currentPrice >= priceHistory[0]) {
+                priceTicker.style.color = "#02c076"; // Bullish Green
+            } else {
+                priceTicker.style.color = "#f84960"; // Bearish Red
+            }
+
+            highScoreBoard.textContent = `ATH: $${allTimeHigh.toFixed(precision)}`;
+            
+            // Calculate fake Market Cap sizes based on token supply formula
+            let mcap = currentPrice * 100000000; 
+            marketCapBoard.textContent = `Mcap: $${mcap > 1000000 ? (mcap/1000000).toFixed(1) + 'M' : (mcap/1000).toFixed(0) + 'k'}`;
+        }
+
+        function liquidated() {
+            gameActive = false;
+            screenOverlay.classList.remove('hidden');
+            overlayTitle.textContent = "❌ LIQUIDATED";
+            overlayTitle.style.color = "#f84960";
+            overlayDesc.innerHTML = `Your project got RUGPULLED!<br>Token crashed down to zero.<br><br><span style="color:#fff;">Max Token ATH achieved: <b>$${allTimeHigh.toFixed(6)}</b></span>`;
+            startBtn.textContent = "DEPLOY NEW MEMECOIN";
+        }
+
+        function drawGraphics() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // DRAW LIVE LINE CHART BACKGROUND
+            ctx.beginPath();
+            ctx.strokeStyle = currentPrice >= priceHistory[0] ? 'rgba(2, 192, 118, 0.25)' : 'rgba(248, 73, 96, 0.25)';
+            ctx.lineWidth = 3;
+            
+            let minP = Math.min(...priceHistory);
+            let maxP = Math.max(...priceHistory);
+            let range = maxP - minP || 1;
+
+            for (let i = 0; i < priceHistory.length; i++) {
+                // Map out coordinates to draw a beautiful trading terminal line chart
+                let xCoord = (canvas.width / (priceHistory.length - 1)) * i;
+                let yCoord = canvas.height - 100 - ((priceHistory[i] - minP) / range) * (canvas.height - 220);
+                
+                if (i === 0) ctx.moveTo(xCoord, yCoord);
+                else ctx.lineTo(xCoord, yCoord);
+            }
+            ctx.stroke();
+
+            // Draw Cyber Desert Floor Grid
+            ctx.fillStyle = '#1e2330';
+            ctx.fillRect(0, canvas.height - 15, canvas.width, 15);
+            ctx.strokeStyle = '#2b313f';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0, canvas.height - 15, canvas.width, 15);
+
+            // Draw Scorpion Capitalist Trader
+            ctx.font = `${scorpion.height}px serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('🦂', scorpion.x, scorpion.y);
+
+            // Draw Order Book Drops
+            items.forEach(item => {
+                ctx.font = `${item.size}px serif`;
+                ctx.fillText(item.type.symbol, item.x, item.y);
+            });
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            spawnMarketOrders();
+            updateMarket();
+            drawGraphics();
+            updateUI();
+            
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // Boot-up landing configurations
+        overlayDesc.textContent = "Control the Scorpion Whale! Grab Green Orders to pump your token to a billion dollar market cap. Don't touch the panic red skulls or miss too many Buys!";
+    </script>
+</body>
+</html>
