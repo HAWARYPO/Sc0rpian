@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>$SCORP | Shadow Scorp</title>
+
+<meta name="description" content="$SCORP Shadow Scorp - Desert sniper of Solana">
+
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+
+body{
+
+background:#020403;
+color:white;
+font-family:'Rajdhani',sans-serif;
+overflow-x:hidden;
+
+}
+
+
+.bg{
+
+position:fixed;
+inset:0;
+z-index:-1;
+
+background:
+radial-gradient(circle at top,#07552f,transparent 40%),
+linear-gradient(135deg,#000,#00140c);
+
+}
+
+
+.bg:after{
+
+content:"";
+
+position:absolute;
+inset:0;
+
+background-image:
+radial-gradient(#14f195 1px,transparent 1px);
+
+background-size:45px 45px;
+
+opacity:.2;
+
+}
+
+
+
+nav{
+
+padding:20px 8%;
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+}
+
+
+.brand{
+
+font-family:Orbitron;
+font-size:28px;
+color:#14f195;
+
+}
+
+
+nav a{
+
+color:white;
+text-decoration:none;
+margin-left:15px;
+
+}
+
+
+
+.hero{
+
+min-height:100vh;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+text-align:center;
+
+padding:25px;
+
+}
+
+
+
+.scorp{
+
+font-size:150px;
+
+animation:
+
+float 3s infinite;
+
+filter:
+drop-shadow(0 0 40px #14f195);
+
+}
+
+
+
+@keyframes float{
+
+50%{
+transform:translateY(-20px);
+}
+
+}
+
+
+
+h1{
+
+font-family:Orbitron;
+
+font-size:
+clamp(40px,8vw,90px);
+
+}
+
+
+
+h1 span{
+
+color:#14f195;
+
+}
+
+
+
+.hero p{
+
+font-size:25px;
+
+margin:25px auto;
+
+max-width:650px;
+
+color:#ddd;
+
+}
+
+
+
+.buttons{
+
+display:flex;
+
+justify-content:center;
+
+gap:15px;
+
+flex-wrap:wrap;
+
+}
+
+
+
+.btn{
+
+padding:16px 35px;
+
+border-radius:50px;
+
+background:#14f195;
+
+color:#000;
+
+text-decoration:none;
+
+font-weight:bold;
+
+transition:.3s;
+
+}
+
+
+
+.btn:hover{
+
+transform:scale(1.08);
+
+box-shadow:
+0 0 30px #14f195;
+
+}
+
+
+
+.dark{
+
+background:#9945ff;
+
+color:white;
+
+}
+
+
+
+.contract{
+
+margin:30px auto;
+
+padding:20px;
+
+max-width:650px;
+
+background:#ffffff12;
+
+border-radius:20px;
+
+}
+
+
+
+.contract span{
+
+color:#14f195;
+
+word-break:break-all;
+
+font-size:14px;
+
+}
+
+
+
+.copy{
+
+margin-top:15px;
+
+padding:10px 25px;
+
+border:0;
+
+border-radius:30px;
+
+background:#14f195;
+
+}
+
+
+
+section{
+
+padding:70px 8%;
+
+}
+
+
+
+.title{
+
+font-family:Orbitron;
+
+font-size:45px;
+
+margin-bottom:35px;
+
+}
+
+
+
+.cards{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fit,minmax(220px,1fr));
+
+gap:25px;
+
+}
+
+
+
+.card{
+
+background:#ffffff10;
+
+border:1px solid #14f19555;
+
+border-radius:25px;
+
+padding:35px;
+
+text-align:center;
+
+transition:.3s;
+
+}
+
+
+
+.card:hover{
+
+transform:translateY(-10px);
+
+box-shadow:0 0 25px #14f19555;
+
+}
+
+
+
+.icon{
+
+font-size:45px;
+
+}
+
+
+
+.card h2{
+
+color:#14f195;
+
+font-family:Orbitron;
+
+margin:15px;
+
+}
+
+
+
+.road{
+
+background:#ffffff0c;
+
+border-left:5px solid #14f195;
+
+padding:25px;
+
+margin:20px 0;
+
+border-radius:15px;
+
+}
+
+
+
+footer{
+
+text-align:center;
+
+padding:40px;
+
+color:#777;
+
+}
+
+
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+
+nav{
+
+flex-direction:column;
+
+gap:15px;
+
+}
+
+
+.brand{
+
+font-size:24px;
+
+}
+
+
+nav a{
+
+font-size:15px;
+
+}
+
+
+
+.scorp{
+
+font-size:100px;
+
+}
+
+
+
+h1{
+
+font-size:40px;
+
+}
+
+
+
+.hero p{
+
+font-size:20px;
+
+}
+
+
+
+.buttons{
+
+flex-direction:column;
+
+width:100%;
+
+}
+
+
+
+.btn{
+
+width:100%;
+
+}
+
+
+
+.cards{
+
+grid-template-columns:1fr;
+
+}
+
+
+
+.title{
+
+font-size:32px;
+
+}
+
+
+
+section{
+
+padding:50px 20px;
+
+}
+
+
+}
+
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="bg"></div>
+
+
+
+<nav>
+
+
+<div class="brand">
+🦂 $SCORP
+</div>
+
+
+<div>
+
+<a href="#token">
+Token
+</a>
+
+<a href="#roadmap">
+Roadmap
+</a>
+
+
+</div>
+
+
+</nav>
+
+
+
+
+
+<section class="hero">
+
+
+<div>
+
+
+<div class="scorp">
+🦂
+</div>
+
+
+
+<h1>
+
+SHADOW <span>SCORP</span>
+
+</h1>
+
+
+
+<p>
+
+The desert sniper of Solana
+
+<br>
+
+No tax. No fear.
+
+<br>
+
+Hunt the jeets.
+
+</p>
+
+
+
+
+<div class="buttons">
+
+
+<a class="btn"
+
+href="https://pump.fun/coin/9e6bRtTRDBkfR4hDmpD7AXbLQDXdh8BkA3d9pRJUpump"
+
+target="_blank">
+
+🔥 BUY $SCORP
+
+</a>
+
+
+
+<a class="btn dark"
+
+href="https://t.me/hatogedo"
+
+target="_blank">
+
+🐾 TELEGRAM
+
+</a>
+
+
+
+<a class="btn"
+
+href="https://hawarypo.github.io/Sc0rpian/"
+
+target="_blank">
+
+🌐 WEBSITE
+
+</a>
+
+
+
+</div>
+
+
+
+<div class="contract">
+
+
+CA:
+
+<br>
+
+
+<span>
+
+9e6bRtTRDBkfR4hDmpD7AXbLQDXdh8BkA3d9pRJUpump
+
+</span>
+
+
+<br>
+
+
+<button class="copy" onclick="copyCA()">
+
+COPY CONTRACT
+
+</button>
+
+
+</div>
+
+
+
+</div>
+
+
+</section>
+
+
+
+
+
+
+
+<section id="token">
+
+
+<div class="title">
+
+TOKEN INFO
+
+</div>
+
+
+
+<div class="cards">
+
+
+
+<div class="card">
+
+<div class="icon">⚡</div>
+
+<h2>CHAIN</h2>
+
+<p>Solana</p>
+
+</div>
+
+
+
+
+<div class="card">
+
+<div class="icon">🔥</div>
+
+<h2>TAX</h2>
+
+<p>0%</p>
+
+</div>
+
+
+
+
+<div class="card">
+
+<div class="icon">🔒</div>
+
+<h2>LP</h2>
+
+<p>Burned</p>
+
+</div>
+
+
+
+
+<div class="card">
+
+<div class="icon">🦂</div>
+
+<h2>MISSION</h2>
+
+<p>Hunt Jeets</p>
+
+</div>
+
+
+
+</div>
+
+
+</section>
+
+
+
+
+
+
+
+<section id="roadmap">
+
+
+<div class="title">
+
+ROADMAP
+
+</div>
+
+
+
+<div class="road">
+
+<h2>Phase 1 🦂</h2>
+
+<p>Launch - Build Scorp Army</p>
+
+</div>
+
+
+
+<div class="road">
+
+<h2>Phase 2 🔥</h2>
+
+<p>Memes - Community - Growth</p>
+
+</div>
+
+
+
+<div class="road">
+
+<h2>Phase 3 🚀</h2>
+
+<p>Solana Desert Takeover</p>
+
+</div>
+
+
+
+</section>
+
+
+
+
+
+
+<footer>
+
+🦂 $SCORP Shadow Scorp
+
+<br>
+
+The desert sniper of Solana
+
+</footer>
+
+
+
+
+
+<script>
+
+function copyCA(){
+
+navigator.clipboard.writeText(
+"9e6bRtTRDBkfR4hDmpD7AXbLQDXdh8BkA3d9pRJUpump"
+);
+
+alert("Contract copied 🦂");
+
+}
+
+</script>
+
+
+
+</body>
+
+</html>
